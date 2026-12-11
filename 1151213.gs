@@ -5,7 +5,7 @@
  * 部署步驟
  * 1. 開啟試算表「1151213標準化病人培訓工作坊」→ 擴充功能 → Apps Script，刪除舊程式碼後貼上本檔全部內容
  * 2. 在編輯器上方選擇函式 setup → 執行，會自動建立「課後滿意度問卷」工作表與欄位標題
- *    （新版寫入新的工作表，舊的「滿意度問卷」工作表會保留不動，可自行刪除）
+ *    （若「課後滿意度問卷」工作表已用舊欄位建立過，請先刪除該工作表再執行 setup）
  * 3. 部署 → 管理部署作業 → 鉛筆 → 版本選「新版本」→ 部署
  *    （沿用原本的部署，網址不變，1151213.html 的 CONFIG.GAS_URL 不用改）
  *    若是全新部署：部署 → 新增部署作業 → 網頁應用程式，執行身分：我／誰可以存取：所有人，
@@ -15,6 +15,7 @@
 const SHEET_ID = '1WiztIqJB6PnvFenIoIjkieU0ydt4fZNDjO21xavSPkY';
 const SHEET_NAME = '課後滿意度問卷';
 const NA = '不適用';
+const DEDUPE_HOURS = 6; // 同一份回應在此時間內重送不會重複寫入
 
 const LIKERT_COLS = [
   'Q1_上午課程_心理安全與困難情境',
@@ -26,7 +27,7 @@ const LIKERT_COLS = [
 ];
 
 const HEADERS = [
-  '填答時間', '回應ID', '活動名稱', '活動日期'
+  '填答時間', 'SP年資', '活動名稱', '活動日期'
 ].concat(LIKERT_COLS, [
   '平均分數', '最有收穫單元', '印象最深片段', '希望調整', '裝置'
 ]);
@@ -37,29 +38,29 @@ function doPost(e) {
   try {
     lock.waitLock(15000);
     const data = parseBody_(e);
-    if (!data || LIKERT_COLS.some(c => !isAnswer_(data[c]))) return json_({ ok: false, error: '資料不完整' });
+    if (!data || !data['SP年資'] || LIKERT_COLS.some(c => !isAnswer_(data[c]))) return json_({ ok: false, error: '資料不完整' });
+
+    // 以回應ID防止重複寫入（前端備援送出時可能重送）；回應ID只暫存在快取，不寫入試算表
+    const cache = CacheService.getScriptCache();
+    const idKey = data['回應ID'] ? 'rid_' + String(data['回應ID']).slice(0, 60) : '';
+    if (idKey && cache.get(idKey)) return json_({ ok: true, duplicate: true });
 
     const sh = getSheet_();
     const headers = ensureHeaders_(sh);
-
-    // 以回應ID防止重複寫入（前端備援送出時可能重送）
-    const idCol = headers.indexOf('回應ID') + 1;
     const lastRow = sh.getLastRow();
-    if (data['回應ID'] && idCol > 0 && lastRow > 1) {
-      const start = Math.max(2, lastRow - 300);
-      const ids = sh.getRange(start, idCol, lastRow - start + 1, 1).getValues().flat();
-      if (ids.indexOf(data['回應ID']) !== -1) return json_({ ok: true, duplicate: true });
-    }
 
     // 分數：1–5 存數字，「不適用」存文字；平均分數不計入「不適用」
     LIKERT_COLS.forEach(c => { data[c] = data[c] === NA ? NA : Number(data[c]); });
     const scores = LIKERT_COLS.map(c => data[c]).filter(n => typeof n === 'number');
     data['平均分數'] = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length * 100) / 100 : '';
     data['填答時間'] = new Date();
+    // 「115/12/13」以文字寫入，避免試算表自動轉成西元 0115 年的日期
+    if (data['活動日期']) data['活動日期'] = "'" + String(data['活動日期']).replace(/^'+/, '');
 
     const row = headers.map(h => clean_(data[h]));
     sh.getRange(lastRow + 1, 1, 1, row.length).setValues([row]);
     sh.getRange(lastRow + 1, 1).setNumberFormat('yyyy/MM/dd HH:mm:ss');
+    if (idKey) cache.put(idKey, '1', DEDUPE_HOURS * 3600);
 
     return json_({ ok: true });
   } catch (err) {
@@ -85,7 +86,7 @@ function doGet(e) {
     const rows = values.filter(r => r.join('') !== '').map(r => {
       const o = {};
       head.forEach((h, i) => {
-        if (h === '回應ID') return;
+        if (h === '回應ID') return; // 舊版欄位，不回傳
         o[h] = r[i] instanceof Date ? Utilities.formatDate(r[i], tz, 'yyyy/MM/dd HH:mm:ss') : r[i];
       });
       return o;
