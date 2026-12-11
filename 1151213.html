@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>標準化病人(SP)培訓工作坊｜課程滿意度問卷</title>
+<title>標準化病人(SP)培訓工作坊｜課後滿意度問卷</title>
 <meta name="theme-color" content="#017878">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,11 +86,8 @@ button,input,select,textarea{font-family:inherit}
 .f-label{display:flex;align-items:baseline;gap:6px;margin:0 0 10px;font-weight:700;font-size:16.5px;color:var(--ink)}
 .req{color:var(--orange-600);font-weight:900}
 .opt{color:var(--ink-3);font-size:13px;font-weight:700}
-.select{position:relative}
-.select::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--teal-700);border-bottom:2.5px solid var(--teal-700);transform:translateY(-70%) rotate(45deg);pointer-events:none}
-select,input[type=text],textarea{width:100%;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--teal-200);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
-select{appearance:none;-webkit-appearance:none;padding-right:44px;font-weight:700;cursor:pointer}
-select:focus,input[type=text]:focus,textarea:focus{border-color:var(--teal-500);box-shadow:0 0 0 4px rgba(37,159,147,.15)}
+input[type=text],textarea{width:100%;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--teal-200);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,textarea:focus{border-color:var(--teal-500);box-shadow:0 0 0 4px rgba(37,159,147,.15)}
 textarea{min-height:96px;resize:vertical;line-height:1.6}
 .sub-input{margin-top:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -101,51 +98,38 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 .chip input:checked+span{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
 .chip input[type=checkbox]:checked+span::before{content:"✓";font-weight:900}
 .chip input:focus-visible+span{outline:3px solid var(--orange-300);outline-offset:2px}
-.chips.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.chips.grid .chip{grid-column:span 2}
-.chips.grid .chip:nth-child(n+4){grid-column:span 3}
-.chips.grid .chip span{display:flex;justify-content:center;width:100%;padding-left:6px;padding-right:6px;white-space:nowrap}
-@media (min-width:560px){.chips.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.chips.grid .chip,.chips.grid .chip:nth-child(n+4){grid-column:auto}}
+.chips.stack{flex-direction:column;align-items:stretch}
+.chips.stack .chip span{display:flex;width:100%;padding:12px 16px;border-radius:14px}
+.chips.stack .chip input[type=radio]+span::before{content:"";flex:none;width:18px;height:18px;border:2px solid var(--teal-200);border-radius:50%;background:#fff;box-sizing:border-box;transition:all .18s}
+.chips.stack .chip input[type=radio]:checked+span::before{border:5px solid #fff;background:var(--orange-500)}
+.chips.stack .chip input:checked+span{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
 
 /* ===== Likert questions ===== */
 .q{padding:16px var(--px);margin:0 calc(-1*var(--px));border-top:1px dashed var(--line);transition:background .25s}
 .q:first-child{border-top:0}
 .q-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
-.q-no{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:26px;padding:0 8px;margin-top:1px;border-radius:999px;background:var(--teal-100);color:var(--teal-800);font-weight:900;font-size:13px;font-variant-numeric:tabular-nums;transition:all .2s}
+.q-no{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 8px;margin-top:1px;border-radius:999px;background:var(--teal-100);color:var(--teal-800);font-weight:900;font-size:13px;font-variant-numeric:tabular-nums;transition:all .2s}
 .q.done .q-no{background:var(--teal-700);color:#fff}
 .q-text{margin:0;font-weight:700;font-size:16.5px;line-height:1.55;text-wrap:pretty}
 .nw{white-space:nowrap}
-.likert{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.likert{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .lk{position:relative;cursor:pointer;display:block}
 .lk input{position:absolute;opacity:0;pointer-events:none}
 .lk-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:68px;padding:11px 2px 8px;border:2px solid var(--teal-200);border-radius:14px;background:#fff;transition:all .18s;user-select:none}
-.lk-btn b{font-size:21px;font-weight:900;color:var(--teal-800);line-height:1}
+.lk-btn b{font-size:21px;font-variant-numeric:tabular-nums;font-weight:900;color:var(--teal-800);line-height:1}
 .lk-btn small{font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.25;text-align:center}
 .lk:hover .lk-btn{border-color:var(--teal-500);background:var(--teal-50)}
 .lk input:focus-visible+.lk-btn{outline:3px solid var(--orange-300);outline-offset:2px}
 .lk input:checked+.lk-btn{background:var(--orange-500);border-color:var(--orange-500);box-shadow:0 8px 16px -8px rgba(238,93,1,.75);animation:pop .28s ease}
 .lk input:checked+.lk-btn b,.lk input:checked+.lk-btn small{color:#fff}
+.lk.na .lk-btn{border-style:dashed;background:#FAFCFB}
+.lk.na .lk-btn b{color:var(--ink-3)}
+.lk.na input:checked+.lk-btn{background:var(--ink-3);border-color:var(--ink-3);border-style:solid;box-shadow:0 8px 16px -8px rgba(61,82,92,.6)}
 .q-err{display:none;margin:8px 0 0;color:var(--orange-700);font-size:13.5px;font-weight:700}
 .is-missing{background:var(--orange-50)}
 .is-missing .q-err{display:block}
-.is-missing .lk-btn,.is-missing select,.is-missing .chip span{border-color:#F6B57A}
+.is-missing .lk-btn,.is-missing .chip span{border-color:#F6B57A}
 .shake{animation:shake .42s ease}
-
-/* Sessions */
-.session{margin:16px 0 14px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
-.session:first-of-type{margin-top:4px}
-.s-head{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:12px 16px;background:var(--teal-500);color:#fff}
-.s-time{justify-self:start;display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:900;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
-.s-topic{font-weight:900;font-size:16px;line-height:1.45;letter-spacing:.02em}
-.s-spk{grid-column:2;font-size:13.5px;font-weight:700;opacity:.92;line-height:1.6}
-.s-spk span{white-space:nowrap}
-.s-body{--px:16px;padding:0 16px}
-
-/* Goals */
-.g-icon{flex:none;width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--orange-100);color:var(--orange-600);transition:all .2s}
-.g-icon svg{width:24px;height:24px}
-.q.done .g-icon{background:var(--orange-500);color:#fff}
-.g-tag{display:block;margin:0 0 2px;font-size:13px;font-weight:900;color:var(--orange-600);letter-spacing:.04em}
 
 /* Highlight (overall) */
 .q.hl{background:linear-gradient(90deg,var(--orange-100),rgba(255,235,211,.35))}
@@ -209,7 +193,6 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
   .info{grid-template-columns:auto auto auto;justify-content:center}
   .info li{flex-direction:row;gap:10px;padding:0 22px;text-align:left}
   .info svg{width:38px;height:38px}
-  .s-body{--px:20px;padding:0 20px}
   .q-text,.f-label{font-size:17px}
   .likert{gap:10px}
   .lk-btn{min-height:70px}
@@ -219,12 +202,12 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
   .foot-band .k::after{content:"｜"}
 }
 @media (max-width:420px){
-  .s-head{grid-template-columns:1fr}
-  .s-spk{grid-column:1}
   .subband{gap:8px;padding:8px 10px}
   .subband .aside{display:none}
-  .likert{gap:6px}
-  .lk-btn small{font-size:11.5px}
+  .likert{gap:5px}
+  .lk-btn{padding:10px 1px 8px}
+  .lk-btn b{font-size:19px}
+  .lk-btn small{font-size:11px;letter-spacing:-.02em}
   .brush{font-size:18px}
 }
 </style>
@@ -261,7 +244,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 
     <div class="subband">
       <span class="slashes" aria-hidden="true"><i></i><i></i></span>
-      <span class="main">課程滿意度問卷</span>
+      <span class="main">課後滿意度問卷</span>
       <span class="aside">讓模擬更貼近真實</span>
     </div>
 
@@ -285,8 +268,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 <div class="wrap">
   <div class="demo" id="demoBanner" hidden>預覽模式：尚未設定 GAS 網址，送出不會寫入試算表。</div>
   <div class="intro reveal">
-    <p><strong>感謝您參與本次工作坊！</strong>以下問卷約需 3 分鐘，填答結果僅作為課程改善與後續規劃之參考，不另作他用。</p>
-    <div class="legend"><span><b>5</b> 非常同意</span><span><b>4</b> 同意</span><span><b>3</b> 普通</span><span><b>2</b> 不同意</span><span><b>1</b> 非常不同意</span><span><b>＊</b> 為必填</span></div>
+    <p><strong>感謝您參與本次工作坊！</strong>問卷採<strong>匿名填寫</strong>，約需 2 分鐘，回饋將作為未來課程規劃的參考。</p>
+    <div class="legend"><span><b>5</b> 非常滿意</span><span><b>4</b> 滿意</span><span><b>3</b> 普通</span><span><b>2</b> 不滿意</span><span><b>1</b> 非常不滿意</span><span><b>—</b> 不適用</span><span><b>＊</b> 為必填</span></div>
   </div>
 </div>
 
@@ -301,65 +284,34 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 <main class="wrap">
   <form id="form" novalidate>
 
-    <!-- 01 基本資料 -->
+    <!-- 01 課程與活動滿意度 -->
     <section class="card reveal">
-      <h2 class="brush"><span class="no">01</span>基本資料</h2>
-      <p class="card-desc">請填寫您的姓名與年資</p>
-      <div class="field" data-req="姓名">
-        <label class="f-label" for="name">姓名<span class="req">＊</span></label>
-        <input type="text" id="name" name="姓名" placeholder="請輸入您的姓名" maxlength="20" autocomplete="name">
-        <p class="q-err">請填寫姓名</p>
+      <h2 class="brush"><span class="no">01</span>課程與活動滿意度</h2>
+      <p class="card-desc">請每題勾選一項。未參與該單元或無法評估，請勾選「不適用」。</p>
+      <div id="ratings"></div>
+    </section>
+
+    <!-- 02 最有收穫的課程 -->
+    <section class="card reveal">
+      <h2 class="brush"><span class="no">02</span>最有收穫的課程</h2>
+      <div class="field" data-req="最有收穫單元">
+        <p class="f-label">您覺得哪一個單元最有收穫？<span class="opt">（單選）</span><span class="req">＊</span></p>
+        <div class="chips stack" id="unitChips"></div>
+        <p class="q-err">請選擇一個單元</p>
       </div>
-      <div class="field" data-req="SP年資">
-        <p class="f-label">擔任標準化病人年資<span class="req">＊</span></p>
-        <div class="chips grid" id="yearChips"></div>
-        <p class="q-err">請選擇年資</p>
-      </div>
     </section>
 
-    <!-- 02 課程評價 -->
+    <!-- 03 文字回饋 -->
     <section class="card reveal">
-      <h2 class="brush"><span class="no">02</span>課程評價</h2>
-      <p class="card-desc">請依各堂課程的實際感受作答</p>
-      <div id="sessions"></div>
-    </section>
-
-    <!-- 03 學習成效 -->
-    <section class="card reveal">
-      <h2 class="brush"><span class="no">03</span>學習成效</h2>
-      <p class="card-desc">參加工作坊後，您的收穫</p>
-      <div id="goals"></div>
-    </section>
-
-    <!-- 04 活動安排與整體滿意度 -->
-    <section class="card reveal">
-      <h2 class="brush"><span class="no">04</span>活動安排與整體滿意度</h2>
-      <p class="card-desc">時間、場地與行政安排</p>
-      <div id="overall"></div>
-    </section>
-
-    <!-- 05 回饋與建議 -->
-    <section class="card reveal">
-      <h2 class="brush"><span class="no">05</span>回饋與建議</h2>
+      <h2 class="brush"><span class="no">03</span>文字回饋</h2>
       <p class="card-desc">選填，您的建議是下一場課程的養分</p>
       <div class="field">
-        <p class="f-label">未來希望增加的課程主題 <span class="opt">（可複選）</span></p>
-        <div class="chips" id="topicChips"></div>
-        <div class="sub-input" id="topicOtherWrap" hidden>
-          <input type="text" id="topicOther" name="希望主題_其他" placeholder="請填寫其他希望的主題" maxlength="80">
-        </div>
+        <label class="f-label" for="moment">1. 今天讓您印象最深的是哪個片段？您從中學到了什麼？</label>
+        <textarea id="moment" name="印象最深片段" maxlength="1000"></textarea>
       </div>
       <div class="field">
-        <label class="f-label" for="gain">本次工作坊讓您印象最深刻、或最有收穫的是什麼？</label>
-        <textarea id="gain" name="最大收穫" maxlength="1000" placeholder="例如：某個情境的處理方式、講師的一句話……"></textarea>
-      </div>
-      <div class="field">
-        <label class="f-label" for="hard">演出時您最常遇到哪些困難情境，希望未來課程再深入？</label>
-        <textarea id="hard" name="困難情境" maxlength="1000" placeholder="例如：考生情緒激動、劇本以外的提問……"></textarea>
-      </div>
-      <div class="field">
-        <label class="f-label" for="other">對課程內容、講師或行政安排的其他建議</label>
-        <textarea id="other" name="其他建議" maxlength="1000"></textarea>
+        <label class="f-label" for="adjust">2. 您希望下次工作坊在哪一部分增加練習或做調整？</label>
+        <textarea id="adjust" name="希望調整" maxlength="1000"></textarea>
       </div>
     </section>
 
@@ -399,58 +351,26 @@ const CONFIG = {
   GAS_URL: 'https://script.google.com/macros/s/AKfycbwKpBMzuTyeE0y_ZuvuC2vrTF_sMwLL6_ZPjWj-T__9geoulQeTmDdK1xP2BmUSZYVnvQ/exec',
   EVENT_NAME: '標準化病人(SP)培訓工作坊',
   EVENT_DATE: '115/12/13',
-  DRAFT_KEY: 'sp-workshop-1151213-draft'
+  DRAFT_KEY: 'sp-workshop-1151213-v2-draft'
 };
 
 /* ============== 題目設定（改文字只要改這裡） ============== */
-const YEARS = ['未滿1年', '1-3年', '4-6年', '7-10年', '10年以上'];
-const SPEAKERS_PM = ['陳淑宇 理事長', '王明淑 主任', '連婧婷 理事'];
-
-const SESSIONS = [
-  { time: '10:20–12:00', topic: '標準化病人的心理安全 — 解決 SP 演出時面臨的困難情境', speakers: ['高聖博 主任'],
-    items: [
-      { id: 'Q1', col: 'Q1_心理安全_內容實用', text: '課程內容實用，對我的演出或工作有幫助' },
-      { id: 'Q2', col: 'Q2_心理安全_講師表達', text: '講師講解清楚，能引發我的學習興趣' }
-    ] },
-  { time: '13:30–14:30', topic: '標準化病人訓練師應有的素養', speakers: SPEAKERS_PM,
-    items: [
-      { id: 'Q3', col: 'Q3_訓練師素養_內容實用', text: '課程內容實用，對我的演出或工作有幫助' },
-      { id: 'Q4', col: 'Q4_訓練師素養_講師表達', text: '講師講解清楚，能引發我的學習興趣' }
-    ] },
-  { time: '14:40–15:40', topic: '實戰演練', speakers: SPEAKERS_PM,
-    items: [
-      { id: 'Q5', col: 'Q5_實戰演練_情境實用', text: '演練情境貼近實際演出，能讓我應用所學' },
-      { id: 'Q6', col: 'Q6_實戰演練_講師引導', text: '講師的引導與回饋具體，能協助我改進演出' }
-    ] }
+const RATINGS = [
+  { no: 1, col: 'Q1_上午課程_心理安全與困難情境', text: '上午課程：SP 心理安全與演出困難情境的應對' },
+  { no: 2, col: 'Q2_下午課程_實戰演練', text: '下午課程：SP 實戰演練' },
+  { no: 3, col: 'Q3_講師說明與引導', text: '講師的說明與引導方式' },
+  { no: 4, col: 'Q4_課程時間安排', text: '課程時間安排' },
+  { no: 5, col: 'Q5_場地與設備', text: '場地與設備' },
+  { no: 6, col: 'Q6_整體滿意度', text: '整天工作坊的整體滿意度', hl: true }
 ];
 
-const GOALS = [
-  { id: 'Q7', col: 'Q7_理解SP角色與核心價值', icon: 'people', tag: '理解 SP 角色與核心價值', text: '我更理解標準化病人的角色定位與核心價值' },
-  { id: 'Q8', col: 'Q8_心理安全與困難情境應對', icon: 'shield', tag: '掌握心理安全與困難情境的應對', text: '我能掌握心理安全的概念，並知道如何應對演出時的困難情境' },
-  { id: 'Q9', col: 'Q9_專業演出素養', icon: 'layers', tag: '培養專業演出所需的素養', text: '我更清楚專業演出所需具備的素養' },
-  { id: 'Q10', col: 'Q10_演出技巧與自信', icon: 'chart', tag: '提升演出技巧與自信', text: '透過實戰演練，我的演出技巧與自信有所提升' }
-];
+const UNITS = ['SP 心理安全與困難情境應對', 'SP 訓練師素養', 'SP 實戰演練'];
 
-const OVERALL = [
-  { id: 'Q11', col: 'Q11_時間安排', text: '課程時間安排與進行節奏恰當' },
-  { id: 'Q12', col: 'Q12_場地設備', text: '場地與設備（第五醫療大樓 6F 563 會議室）合適' },
-  { id: 'Q13', col: 'Q13_午餐與行政服務', text: '午餐與報到等行政安排周到' },
-  { id: 'Q14', col: 'Q14_整體滿意度', text: '整體而言，我對本次工作坊感到滿意', hl: true },
-  { id: 'Q15', col: 'Q15_推薦意願', text: '我願意推薦其他夥伴參加類似課程' }
-];
-
-const TOPICS = ['情感演出（哭泣、憤怒等情緒）', '困難或突發情境的應對', '給予考生回饋的技巧', '劇本解讀與角色建構', '配合身體檢查的演出', '演出後的心理調適與自我照顧', '其他'];
-
+const NA = '不適用';
 const SCALE = [
-  { v: 5, l: '非常<br>同意' }, { v: 4, l: '同意' }, { v: 3, l: '普通' }, { v: 2, l: '不同意' }, { v: 1, l: '非常<br>不同意' }
+  { v: 5, b: '5', l: '非常<br>滿意' }, { v: 4, b: '4', l: '滿意' }, { v: 3, b: '3', l: '普通' },
+  { v: 2, b: '2', l: '不滿意' }, { v: 1, b: '1', l: '非常<br>不滿意' }, { v: NA, b: '—', l: '不適用', na: true }
 ];
-
-const ICONS = {
-  people: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="3.4"/><path d="M5.6 20.5c0-3.6 2.9-6.4 6.4-6.4s6.4 2.8 6.4 6.4z"/><circle cx="4.6" cy="9.6" r="2.4"/><circle cx="19.4" cy="9.6" r="2.4"/><path d="M.6 19.5c0-2.6 1.8-4.6 4.1-4.6.8 0 1.5.2 2.1.6-1.2 1.1-2 2.5-2.3 4z"/><path d="M23.4 19.5c0-2.6-1.8-4.6-4.1-4.6-.8 0-1.5.2-2.1.6 1.2 1.1 2 2.5 2.3 4z"/></svg>',
-  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 4.5 5.4v5.7c0 4.8 3.2 8.9 7.5 10.4 4.3-1.5 7.5-5.6 7.5-10.4V5.4z"/><path d="m8.6 12 2.4 2.4 4.4-4.6"/></svg>',
-  layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg>',
-  chart: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="15" width="4.6" height="7" rx="1"/><rect x="9.7" y="11.5" width="4.6" height="10.5" rx="1"/><rect x="16.9" y="8" width="4.6" height="14" rx="1"/><path d="M2.6 11.4 8.4 6l3 2.8L17.6 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.4 2.3h4v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-};
 
 /* ===================== Render ===================== */
 const $ = (s, el = document) => el.querySelector(s);
@@ -460,35 +380,22 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function withReq(t) { const s = String(t); return `${esc(s.slice(0, -1))}<span class="nw">${esc(s.slice(-1))}<span class="req">＊</span></span>`; }
 function likert(q) {
   return `<div class="likert" role="radiogroup" aria-label="${esc(q.text)}">` +
-    SCALE.map(s => `<label class="lk"><input type="radio" name="${q.col}" value="${s.v}"><span class="lk-btn"><b>${s.v}</b><small>${s.l}</small></span></label>`).join('') +
+    SCALE.map(s => `<label class="lk${s.na ? ' na' : ''}"><input type="radio" name="${q.col}" value="${s.v}"><span class="lk-btn"><b>${s.b}</b><small>${s.l}</small></span></label>`).join('') +
     `</div><p class="q-err">這題還沒有選喔</p>`;
 }
 function qBlock(q) {
   return `<div class="q${q.hl ? ' hl' : ''}" data-req="${q.col}">
-    <div class="q-head"><span class="q-no">${q.id}</span><p class="q-text">${withReq(q.text)}</p></div>
-    ${likert(q)}</div>`;
-}
-function goalBlock(q) {
-  return `<div class="q" data-req="${q.col}">
-    <div class="q-head"><span class="g-icon">${ICONS[q.icon]}</span>
-      <p class="q-text"><span class="g-tag">${q.id}｜${esc(q.tag)}</span>${withReq(q.text)}</p></div>
+    <div class="q-head"><span class="q-no">${q.no}</span><p class="q-text">${withReq(q.text)}</p></div>
     ${likert(q)}</div>`;
 }
 function chips(list, name, type) {
   return list.map(v => `<label class="chip"><input type="${type}" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('');
 }
 
-$('#yearChips').innerHTML = chips(YEARS, 'SP年資', 'radio');
-$('#topicChips').innerHTML = chips(TOPICS, '希望主題', 'checkbox');
-$('#sessions').innerHTML = SESSIONS.map(s => `
-  <div class="session">
-    <div class="s-head"><span class="s-time">${s.time}</span><span class="s-topic">${esc(s.topic)}</span><span class="s-spk">講師｜${s.speakers.map(n => `<span>${esc(n)}</span>`).join('、')}</span></div>
-    <div class="s-body">${s.items.map(qBlock).join('')}</div>
-  </div>`).join('');
-$('#goals').innerHTML = GOALS.map(goalBlock).join('');
-$('#overall').innerHTML = OVERALL.map(qBlock).join('');
+$('#ratings').innerHTML = RATINGS.map(qBlock).join('');
+$('#unitChips').innerHTML = chips(UNITS, '最有收穫單元', 'radio');
 
-const LIKERT_COLS = [...SESSIONS.flatMap(s => s.items), ...GOALS, ...OVERALL].map(q => q.col);
+const LIKERT_COLS = RATINGS.map(q => q.col);
 const form = $('#form');
 if (!CONFIG.GAS_URL) $('#demoBanner').hidden = false;
 
@@ -499,12 +406,8 @@ function val(name) {
   if (els instanceof RadioNodeList) return els.value || '';
   return (els.value || '').trim();
 }
-function syncConditional() {
-  $('#topicOtherWrap').hidden = !$('input[name="希望主題"][value="其他"]').checked;
-}
-
 function requiredKeys() {
-  return ['姓名', 'SP年資'].concat(LIKERT_COLS);
+  return LIKERT_COLS.concat(['最有收穫單元']);
 }
 
 function updateProgress() {
@@ -546,8 +449,8 @@ function loadDraft() {
 }
 function clearDraft() { try { localStorage.removeItem(CONFIG.DRAFT_KEY); } catch (e) {} }
 
-form.addEventListener('change', () => { syncConditional(); updateProgress(); saveDraft(); });
-form.addEventListener('input', e => { if (e.target.matches('textarea,input[type=text]')) { saveDraft(); if (e.target.id === 'name') updateProgress(); } });
+form.addEventListener('change', () => { updateProgress(); saveDraft(); });
+form.addEventListener('input', e => { if (e.target.matches('textarea')) saveDraft(); });
 
 let toastTimer;
 function toast(msg) {
@@ -579,17 +482,12 @@ function buildPayload() {
   const p = {
     回應ID: uid(),
     活動名稱: CONFIG.EVENT_NAME,
-    活動日期: CONFIG.EVENT_DATE,
-    姓名: val('姓名'),
-    SP年資: val('SP年資')
+    活動日期: CONFIG.EVENT_DATE
   };
-  LIKERT_COLS.forEach(c => { p[c] = Number(val(c)); });
-  const topics = $$('input[name="希望主題"]:checked').map(i => i.value);
-  p.希望主題 = topics.join('、');
-  p.希望主題_其他 = topics.includes('其他') ? val('希望主題_其他') : '';
-  p.最大收穫 = val('最大收穫');
-  p.困難情境 = val('困難情境');
-  p.其他建議 = val('其他建議');
+  LIKERT_COLS.forEach(c => { const v = val(c); p[c] = v === NA ? NA : Number(v); });
+  p.最有收穫單元 = val('最有收穫單元');
+  p.印象最深片段 = val('印象最深片段');
+  p.希望調整 = val('希望調整');
   p.裝置 = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '行動裝置' : '電腦';
   return p;
 }
@@ -636,7 +534,7 @@ form.addEventListener('submit', async e => {
 $('#btnAgain').addEventListener('click', () => {
   form.reset();
   $$('.done,.is-missing').forEach(el => el.classList.remove('done', 'is-missing'));
-  syncConditional(); updateProgress();
+  updateProgress();
   $('#done').hidden = true; form.hidden = false; $('#progress').hidden = false; $('.intro').hidden = false;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
@@ -664,7 +562,6 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 $$('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 
 loadDraft();
-syncConditional();
 updateProgress();
 </script>
 </body>
