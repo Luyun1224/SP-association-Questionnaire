@@ -98,6 +98,11 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 .chip input:checked+span{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
 .chip input[type=checkbox]:checked+span::before{content:"✓";font-weight:900}
 .chip input:focus-visible+span{outline:3px solid var(--orange-300);outline-offset:2px}
+.chips.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.chips.grid .chip{grid-column:span 2}
+.chips.grid .chip:nth-child(n+4){grid-column:span 3}
+.chips.grid .chip span{display:flex;justify-content:center;width:100%;padding-left:6px;padding-right:6px;white-space:nowrap}
+@media (min-width:560px){.chips.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.chips.grid .chip,.chips.grid .chip:nth-child(n+4){grid-column:auto}}
 .chips.stack{flex-direction:column;align-items:stretch}
 .chips.stack .chip span{display:flex;width:100%;padding:12px 16px;border-radius:14px}
 .chips.stack .chip input[type=radio]+span::before{content:"";flex:none;width:18px;height:18px;border:2px solid var(--teal-200);border-radius:50%;background:#fff;box-sizing:border-box;transition:all .18s}
@@ -284,16 +289,26 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 <main class="wrap">
   <form id="form" novalidate>
 
-    <!-- 01 課程與活動滿意度 -->
+    <!-- 01 基本資料 -->
     <section class="card reveal">
-      <h2 class="brush"><span class="no">01</span>課程與活動滿意度</h2>
+      <h2 class="brush"><span class="no">01</span>基本資料</h2>
+      <div class="field" data-req="SP年資">
+        <p class="f-label">擔任標準化病人年資<span class="req">＊</span></p>
+        <div class="chips grid" id="yearChips"></div>
+        <p class="q-err">請選擇年資</p>
+      </div>
+    </section>
+
+    <!-- 02 課程與活動滿意度 -->
+    <section class="card reveal">
+      <h2 class="brush"><span class="no">02</span>課程與活動滿意度</h2>
       <p class="card-desc">請每題勾選一項。未參與該單元或無法評估，請勾選「不適用」。</p>
       <div id="ratings"></div>
     </section>
 
-    <!-- 02 最有收穫的課程 -->
+    <!-- 03 最有收穫的課程 -->
     <section class="card reveal">
-      <h2 class="brush"><span class="no">02</span>最有收穫的課程</h2>
+      <h2 class="brush"><span class="no">03</span>最有收穫的課程</h2>
       <div class="field" data-req="最有收穫單元">
         <p class="f-label">您覺得哪一個單元最有收穫？<span class="opt">（單選）</span><span class="req">＊</span></p>
         <div class="chips stack" id="unitChips"></div>
@@ -301,9 +316,9 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
       </div>
     </section>
 
-    <!-- 03 文字回饋 -->
+    <!-- 04 文字回饋 -->
     <section class="card reveal">
-      <h2 class="brush"><span class="no">03</span>文字回饋</h2>
+      <h2 class="brush"><span class="no">04</span>文字回饋</h2>
       <p class="card-desc">選填，您的建議是下一場課程的養分</p>
       <div class="field">
         <label class="f-label" for="moment">1. 今天讓您印象最深的是哪個片段？您從中學到了什麼？</label>
@@ -364,6 +379,8 @@ const RATINGS = [
   { no: 6, col: 'Q6_整體滿意度', text: '整天工作坊的整體滿意度', hl: true }
 ];
 
+const YEARS = ['未滿1年', '1-3年', '4-6年', '7-10年', '10年以上'];
+
 const UNITS = ['SP 心理安全與困難情境應對', 'SP 訓練師素養', 'SP 實戰演練'];
 
 const NA = '不適用';
@@ -393,6 +410,7 @@ function chips(list, name, type) {
 }
 
 $('#ratings').innerHTML = RATINGS.map(qBlock).join('');
+$('#yearChips').innerHTML = chips(YEARS, 'SP年資', 'radio');
 $('#unitChips').innerHTML = chips(UNITS, '最有收穫單元', 'radio');
 
 const LIKERT_COLS = RATINGS.map(q => q.col);
@@ -407,7 +425,7 @@ function val(name) {
   return (els.value || '').trim();
 }
 function requiredKeys() {
-  return LIKERT_COLS.concat(['最有收穫單元']);
+  return ['SP年資'].concat(LIKERT_COLS, ['最有收穫單元']);
 }
 
 function updateProgress() {
@@ -482,7 +500,8 @@ function buildPayload() {
   const p = {
     回應ID: uid(),
     活動名稱: CONFIG.EVENT_NAME,
-    活動日期: CONFIG.EVENT_DATE
+    活動日期: CONFIG.EVENT_DATE,
+    SP年資: val('SP年資')
   };
   LIKERT_COLS.forEach(c => { const v = val(c); p[c] = v === NA ? NA : Number(v); });
   p.最有收穫單元 = val('最有收穫單元');

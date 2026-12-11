@@ -53,6 +53,12 @@ button,input{font-family:inherit}
 .tb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 14px;background:#fff;border:2px solid var(--teal-500);border-radius:18px;box-shadow:0 8px 18px -14px rgba(0,71,75,.5)}
 .filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .tb-label{font-weight:900;color:var(--teal-800);font-size:14px;margin-right:4px}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:2px solid var(--teal-200);border-radius:999px;background:#fff;color:var(--ink-2);font-weight:700;font-size:13.5px;cursor:pointer;transition:all .15s}
+.fchip:hover{border-color:var(--teal-500);background:var(--teal-50)}
+.fchip .c{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.fchip.on{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.fchip.on .c{color:#DDF1EC}
+.fchip:disabled{opacity:.45;cursor:default}
 .anon{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--teal-100);color:var(--teal-800);font-weight:900;font-size:12.5px}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;position:relative}
 .upd{font-size:13px;color:var(--ink-3);font-weight:700;margin-right:2px}
@@ -288,9 +294,9 @@ tr.open .caret{transform:rotate(90deg)}
 
 <div class="wrap toolbar">
   <div class="tb">
-    <div class="filters">
-      <span class="tb-label">課後滿意度問卷｜即時統計</span>
-      <span class="anon">匿名填答</span>
+    <div class="filters" role="group" aria-label="年資篩選">
+      <span class="tb-label">年資篩選</span>
+      <span id="yearFilter" style="display:contents"></span>
     </div>
     <div class="actions">
       <span class="upd" id="upd">讀取中…</span>
@@ -360,6 +366,7 @@ const CONFIG = {
 };
 
 const NA = '不適用';
+const YEARS = ['未滿1年', '1-3年', '4-6年', '7-10年', '10年以上'];
 const SCALE = [
   { v: 1, label: '非常不滿意', color: 'var(--s1)', ink: '#fff' },
   { v: 2, label: '不滿意', color: 'var(--s2)', ink: '#0A2430' },
@@ -419,7 +426,7 @@ const unitShort = n => (UNITS.find(u => u.name === n) || {}).short || n;
 const params = new URLSearchParams(location.search);
 const state = {
   demo: params.get('demo') === '1',
-  rows: [], sort: 'order', tab: 'moment', q: '',
+  rows: [], year: 'all', sort: 'order', tab: 'moment', q: '',
   updated: '', loading: false, error: '', open: new Set()
 };
 
@@ -432,7 +439,7 @@ function normalize(r, i) {
   });
   const txt = v => (v == null ? '' : String(v)).trim();
   return {
-    idx: i, time: txt(r['填答時間']), scores, na,
+    idx: i, time: txt(r['填答時間']), years: txt(r['SP年資']) || '未填', scores, na,
     unit: txt(r['最有收穫單元']), moment: txt(r['印象最深片段']), adjust: txt(r['希望調整'])
   };
 }
@@ -486,6 +493,8 @@ async function load() {
   }
 }
 
+function filtered() { return state.year === 'all' ? state.rows : state.rows.filter(r => r.years === state.year); }
+
 /* ============================================================
    統計（「不適用」另計，不列入比例與平均）
    ============================================================ */
@@ -525,8 +534,8 @@ const distLines = d => SCALE.slice().reverse().map(s => ({ color: s.color, value
    Render
    ============================================================ */
 function render() {
-  renderBanners(); renderUpdated();
-  const rows = state.rows;
+  renderBanners(); renderFilter(); renderUpdated();
+  const rows = filtered();
   renderKPI(rows); renderDist(rows); renderUnits(rows); renderFeedback(rows); renderTable(rows);
 }
 
@@ -540,6 +549,15 @@ function renderBanners() {
 function renderUpdated() {
   const t = state.updated ? String(state.updated).split(' ').pop() : '';
   $('#upd').textContent = state.loading && !t ? '讀取中…' : `共 ${state.rows.length} 份 · 更新 ${t || '—'}`;
+}
+
+function renderFilter() {
+  const box = $('#yearFilter'); box.replaceChildren();
+  const counts = {}; state.rows.forEach(r => { counts[r.years] = (counts[r.years] || 0) + 1; });
+  const keys = YEARS.concat(Object.keys(counts).filter(k => !YEARS.includes(k)));
+  const chip = (v, label, n) => h('button', { type: 'button', class: 'fchip' + (state.year === v ? ' on' : ''), 'aria-pressed': state.year === v ? 'true' : 'false', disabled: v !== 'all' && !n, onclick: () => { state.year = v; state.open.clear(); render(); } }, label, h('span', { class: 'c', text: n }));
+  box.append(chip('all', '全部', state.rows.length));
+  keys.forEach(k => box.append(chip(k, k, counts[k] || 0)));
 }
 
 function unitCounts(rows) {
@@ -653,7 +671,7 @@ function renderFeedback(rows) {
   const tabs = $('#tabs'); tabs.replaceChildren();
   TEXTS.forEach(t => {
     const n = rows.filter(r => r[t.key]).length;
-    tabs.append(h('button', { type: 'button', class: 'tab' + (state.tab === t.key ? ' on' : ''), onclick: () => { state.tab = t.key; renderFeedback(state.rows); } }, t.label, h('span', { class: 'c', text: n })));
+    tabs.append(h('button', { type: 'button', class: 'tab' + (state.tab === t.key ? ' on' : ''), onclick: () => { state.tab = t.key; renderFeedback(filtered()); } }, t.label, h('span', { class: 'c', text: n })));
   });
   const q = state.q.trim().toLowerCase();
   const list = rows.filter(r => r[state.tab] && (!q || r[state.tab].toLowerCase().includes(q))).slice().reverse();
@@ -667,6 +685,7 @@ function renderFeedback(rows) {
       while (true) { const j = low.indexOf(q, i); if (j < 0) { p.append(text.slice(i)); break; } p.append(text.slice(i, j), h('mark', { text: text.slice(j, j + q.length) })); i = j + q.length; }
     } else p.textContent = text;
     box.append(h('article', { class: 'fb' }, p, h('div', { class: 'meta' },
+      h('span', { class: 'tag', text: '年資 ' + r.years }),
       r.unit ? h('span', { class: 'tag', text: '最有收穫：' + unitShort(r.unit) }) : null,
       h('span', { text: shortTime(r.time) }),
       r.scores[OVERALL] ? h('span', { text: '整體滿意 ' + r.scores[OVERALL] + ' 分' }) : null)));
@@ -677,13 +696,14 @@ function shortTime(t) { const m = String(t).match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,
 function renderTable(rows) {
   const box = $('#rtable'); box.replaceChildren();
   if (!rows.length) { box.append(h('div', { class: 'empty', text: '尚無資料' })); return; }
-  const cols = 2 + ITEMS.length + 2;
+  const cols = 3 + ITEMS.length + 2;
   const tbody = h('tbody');
   rows.slice().reverse().forEach((r, i) => {
     const open = state.open.has(r.idx);
     const tr = h('tr', { class: 'r' + (open ? ' open' : ''), tabindex: 0, 'aria-expanded': open ? 'true' : 'false' },
       h('td', { class: 'n' }, h('span', { class: 'caret', text: '›' }), ' ', rows.length - i),
       h('td', { class: 'num', text: shortTime(r.time) }),
+      h('td', { text: r.years }),
       ITEMS.map(it => {
         const v = r.scores[it.col]; const sc = SCALE.find(s => s.v === v);
         if (v) return h('td', { class: 'sc' }, h('span', { style: `background:${sc.color};color:${sc.ink}`, text: v }));
@@ -691,7 +711,7 @@ function renderTable(rows) {
       }),
       h('td', { text: r.unit ? unitShort(r.unit) : '—' }),
       h('td', { class: 'n' }, h('b', { text: fmt(meanOf([r])) })));
-    const toggle = () => { open ? state.open.delete(r.idx) : state.open.add(r.idx); renderTable(state.rows); };
+    const toggle = () => { open ? state.open.delete(r.idx) : state.open.add(r.idx); renderTable(filtered()); };
     tr.addEventListener('click', toggle);
     tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     tbody.append(tr);
@@ -704,7 +724,7 @@ function renderTable(rows) {
     }
   });
   box.append(h('table', { class: 'rtable' },
-    h('thead', {}, h('tr', {}, h('th', { class: 'n', text: '#' }), h('th', { text: '填答時間' }),
+    h('thead', {}, h('tr', {}, h('th', { class: 'n', text: '#' }), h('th', { text: '填答時間' }), h('th', { text: '年資' }),
       ITEMS.map(it => h('th', { class: 'sc', title: `${it.id} ${it.text}`, text: it.id })), h('th', { text: '最有收穫' }), h('th', { class: 'n', text: '平均' }))),
     tbody));
 }
@@ -712,8 +732,8 @@ function renderTable(rows) {
 /* ============================================================
    事件
    ============================================================ */
-$('#sortSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.sort = b.dataset.v; renderDist(state.rows); });
-$('#q').addEventListener('input', e => { state.q = e.target.value; renderFeedback(state.rows); });
+$('#sortSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.sort = b.dataset.v; renderDist(filtered()); });
+$('#q').addEventListener('input', e => { state.q = e.target.value; renderFeedback(filtered()); });
 $('#btnRefresh').addEventListener('click', () => load());
 $('#btnPrint').addEventListener('click', () => window.print());
 let timer = null;
@@ -731,7 +751,7 @@ function demoData() {
   const adjusts = ['希望實戰演練時間可以再長一點', '想多練習考生情緒激動時的應對', '希望能分組輪流演出並互相回饋', '場地冷氣有點冷'];
   const rows = [];
   for (let i = 0; i < 32; i++) {
-    const r = { '填答時間': `2026/12/13 ${15 + (i > 20 ? 1 : 0)}:${String(40 + i % 20).padStart(2, '0')}:00` };
+    const r = { '填答時間': `2026/12/13 ${15 + (i > 20 ? 1 : 0)}:${String(40 + i % 20).padStart(2, '0')}:00`, 'SP年資': pick(YEARS, [5, 9, 8, 6, 4]) };
     const base = rnd() < .15 ? 3.4 : 4.4;
     ITEMS.forEach(it => {
       if ((it.id === 'Q1' || it.id === 'Q2') && rnd() < .08) { r[it.col] = NA; return; }
