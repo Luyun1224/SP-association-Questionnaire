@@ -318,7 +318,7 @@ tr.open .caret{transform:rotate(90deg)}
   <section class="card">
     <h2 class="brush"><span class="no">02</span>課程與活動滿意度</h2>
     <div class="card-head">
-      <p class="card-desc">以「普通」為中線：右側為滿意、左側為不滿意；勾選「不適用」者不列入比例與平均</p>
+      <p class="card-desc">以「普通」為中線：右側為滿意、左側為不滿意</p>
       <div class="ctrls"><div class="seg" id="sortSeg"><button type="button" data-v="order" class="on">依題號</button><button type="button" data-v="asc">平均由低到高</button></div></div>
     </div>
     <div class="legend" id="legend"></div>
@@ -343,7 +343,7 @@ tr.open .caret{transform:rotate(90deg)}
 
   <section class="card">
     <h2 class="brush"><span class="no">05</span>填答明細</h2>
-    <div class="card-head"><p class="card-desc">點選任一列可展開該份的文字回饋；分數顏色與上方分布圖相同，NA 為「不適用」</p></div>
+    <div class="card-head"><p class="card-desc">點選任一列可展開該份的文字回饋；分數顏色與上方分布圖相同</p></div>
     <div class="tbl-wrap" id="rtable"></div>
   </section>
 </main>
@@ -365,7 +365,7 @@ const CONFIG = {
   STORE_ATT: 'sp1213-dash-attendees'
 };
 
-const NA = '不適用';
+const NA = '不適用'; // 問卷已移除此選項；保留以相容舊資料，有資料時才顯示
 const YEARS = ['未滿1年', '1-3年', '4-6年', '7-10年', '10年以上'];
 const SCALE = [
   { v: 1, label: '非常不滿意', color: 'var(--s1)', ink: '#fff' },
@@ -493,6 +493,7 @@ async function load() {
   }
 }
 
+const hasNA = () => state.rows.some(r => Object.keys(r.na).length);
 function filtered() { return state.year === 'all' ? state.rows : state.rows.filter(r => r.years === state.year); }
 
 /* ============================================================
@@ -593,7 +594,7 @@ function renderKPI(rows) {
     h('div', { class: 'tile' }, h('div', { class: 'lab', text: '回收份數' }), h('div', { class: 'val' }, rows.length, h('small', { text: '份' })),
       h('div', { class: 'note' }, h('span', { class: 'att' }, '出席', attInput, '人'), ' ', rate)),
     h('div', { class: 'tile' }, h('div', { class: 'lab', text: '全題平均' }), h('div', { class: 'val' }, fmt(mean), h('small', { text: '/ 5' })),
-      h('div', { class: 'note', text: `${ITEMS.length} 題共 ${all.length} 個評分（不含「不適用」）` })),
+      h('div', { class: 'note', text: `${ITEMS.length} 題 × ${rows.length} 份，共 ${all.length} 個評分` })),
     h('div', { class: 'tile' }, h('div', { class: 'lab', text: '正向回應率' }), h('div', { class: 'val' }, pos == null ? '—' : Math.round(pos * 100), h('small', { text: '%' })),
       h('div', { class: 'note', text: '所有評分中，選「滿意」或「非常滿意」的比例' })),
     h('div', { class: 'tile' }, h('div', { class: 'lab', text: '最有收穫的單元' }), h('div', { class: 'val sm', text: topN ? tops.join('、') : '—' }),
@@ -602,7 +603,7 @@ function renderKPI(rows) {
 
 function renderDist(rows) {
   $('#legend').replaceChildren(...SCALE.map(s => h('span', {}, h('i', { style: 'background:' + s.color }), s.v + ' ' + s.label)),
-    h('span', {}, h('i', { class: 'na', style: 'background:var(--na)' }), NA + '（另計）'));
+    ...(hasNA() ? [h('span', {}, h('i', { class: 'na', style: 'background:var(--na)' }), NA + '（另計）')] : []));
   $$('#sortSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === state.sort));
   const box = $('#dv'); box.replaceChildren();
   const stats = ITEMS.map(it => ({ it, ...dist(rows, it.col) }));
@@ -646,8 +647,8 @@ function renderDist(rows) {
 
   // 數據表
   $('#dvTable').replaceChildren(h('table', {},
-    h('thead', {}, h('tr', {}, h('th', { text: '題目' }), SCALE.slice().reverse().map(sc => h('th', { class: 'n', text: sc.v + ' ' + sc.label })), h('th', { class: 'n', text: NA }), h('th', { class: 'n', text: '評分人數' }), h('th', { class: 'n', text: '平均' }), h('th', { class: 'n', text: '正向率' }))),
-    h('tbody', {}, stats.map(s => h('tr', {}, h('td', { text: `${s.it.id} ${s.it.short}` }), SCALE.slice().reverse().map(sc => h('td', { class: 'n', text: `${s.c[sc.v]}（${pct(s.n ? s.c[sc.v] / s.n : 0)}）` })), h('td', { class: 'n', text: s.na }), h('td', { class: 'n', text: s.n }), h('td', { class: 'n', text: fmt(s.mean) }), h('td', { class: 'n', text: pct(s.pos) }))))));
+    h('thead', {}, h('tr', {}, h('th', { text: '題目' }), SCALE.slice().reverse().map(sc => h('th', { class: 'n', text: sc.v + ' ' + sc.label })), hasNA() ? h('th', { class: 'n', text: NA }) : null, h('th', { class: 'n', text: '評分人數' }), h('th', { class: 'n', text: '平均' }), h('th', { class: 'n', text: '正向率' }))),
+    h('tbody', {}, stats.map(s => h('tr', {}, h('td', { text: `${s.it.id} ${s.it.short}` }), SCALE.slice().reverse().map(sc => h('td', { class: 'n', text: `${s.c[sc.v]}（${pct(s.n ? s.c[sc.v] / s.n : 0)}）` })), hasNA() ? h('td', { class: 'n', text: s.na }) : null, h('td', { class: 'n', text: s.n }), h('td', { class: 'n', text: fmt(s.mean) }), h('td', { class: 'n', text: pct(s.pos) }))))));
 }
 
 function renderUnits(rows) {
@@ -754,7 +755,6 @@ function demoData() {
     const r = { '填答時間': `2026/12/13 ${15 + (i > 20 ? 1 : 0)}:${String(40 + i % 20).padStart(2, '0')}:00`, 'SP年資': pick(YEARS, [5, 9, 8, 6, 4]) };
     const base = rnd() < .15 ? 3.4 : 4.4;
     ITEMS.forEach(it => {
-      if ((it.id === 'Q1' || it.id === 'Q2') && rnd() < .08) { r[it.col] = NA; return; }
       const adj = it.id === 'Q4' ? -.5 : it.id === 'Q5' ? -.35 : it.id === 'Q2' ? .2 : 0;
       r[it.col] = Math.max(1, Math.min(5, Math.round(base + adj + (rnd() - .5) * 1.6)));
     });

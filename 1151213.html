@@ -117,7 +117,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 .q.done .q-no{background:var(--teal-700);color:#fff}
 .q-text{margin:0;font-weight:700;font-size:16.5px;line-height:1.55;text-wrap:pretty}
 .nw{white-space:nowrap}
-.likert{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.likert{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .lk{position:relative;cursor:pointer;display:block}
 .lk input{position:absolute;opacity:0;pointer-events:none}
 .lk-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:68px;padding:11px 2px 8px;border:2px solid var(--teal-200);border-radius:14px;background:#fff;transition:all .18s;user-select:none}
@@ -127,9 +127,6 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 .lk input:focus-visible+.lk-btn{outline:3px solid var(--orange-300);outline-offset:2px}
 .lk input:checked+.lk-btn{background:var(--orange-500);border-color:var(--orange-500);box-shadow:0 8px 16px -8px rgba(238,93,1,.75);animation:pop .28s ease}
 .lk input:checked+.lk-btn b,.lk input:checked+.lk-btn small{color:#fff}
-.lk.na .lk-btn{border-style:dashed;background:#FAFCFB}
-.lk.na .lk-btn b{color:var(--ink-3)}
-.lk.na input:checked+.lk-btn{background:var(--ink-3);border-color:var(--ink-3);border-style:solid;box-shadow:0 8px 16px -8px rgba(61,82,92,.6)}
 .q-err{display:none;margin:8px 0 0;color:var(--orange-700);font-size:13.5px;font-weight:700}
 .is-missing{background:var(--orange-50)}
 .is-missing .q-err{display:block}
@@ -209,10 +206,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
 @media (max-width:420px){
   .subband{gap:8px;padding:8px 10px}
   .subband .aside{display:none}
-  .likert{gap:5px}
-  .lk-btn{padding:10px 1px 8px}
-  .lk-btn b{font-size:19px}
-  .lk-btn small{font-size:11px;letter-spacing:-.02em}
+  .likert{gap:6px}
+  .lk-btn small{font-size:11.5px}
   .brush{font-size:18px}
 }
 </style>
@@ -274,7 +269,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
   <div class="demo" id="demoBanner" hidden>預覽模式：尚未設定 GAS 網址，送出不會寫入試算表。</div>
   <div class="intro reveal">
     <p><strong>感謝您參與本次工作坊！</strong>問卷採<strong>匿名填寫</strong>，約需 2 分鐘，回饋將作為未來課程規劃的參考。</p>
-    <div class="legend"><span><b>5</b> 非常滿意</span><span><b>4</b> 滿意</span><span><b>3</b> 普通</span><span><b>2</b> 不滿意</span><span><b>1</b> 非常不滿意</span><span><b>—</b> 不適用</span><span><b>＊</b> 為必填</span></div>
+    <div class="legend"><span><b>5</b> 非常滿意</span><span><b>4</b> 滿意</span><span><b>3</b> 普通</span><span><b>2</b> 不滿意</span><span><b>1</b> 非常不滿意</span><span><b>＊</b> 為必填</span></div>
   </div>
 </div>
 
@@ -302,7 +297,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.6}
     <!-- 02 課程與活動滿意度 -->
     <section class="card reveal">
       <h2 class="brush"><span class="no">02</span>課程與活動滿意度</h2>
-      <p class="card-desc">請每題勾選一項。未參與該單元或無法評估，請勾選「不適用」。</p>
+      <p class="card-desc">請每題勾選一項。</p>
       <div id="ratings"></div>
     </section>
 
@@ -383,10 +378,9 @@ const YEARS = ['未滿1年', '1-3年', '4-6年', '7-10年', '10年以上'];
 
 const UNITS = ['SP 心理安全與困難情境應對', 'SP 訓練師素養', 'SP 實戰演練'];
 
-const NA = '不適用';
 const SCALE = [
   { v: 5, b: '5', l: '非常<br>滿意' }, { v: 4, b: '4', l: '滿意' }, { v: 3, b: '3', l: '普通' },
-  { v: 2, b: '2', l: '不滿意' }, { v: 1, b: '1', l: '非常<br>不滿意' }, { v: NA, b: '—', l: '不適用', na: true }
+  { v: 2, b: '2', l: '不滿意' }, { v: 1, b: '1', l: '非常<br>不滿意' }
 ];
 
 /* ===================== Render ===================== */
@@ -397,7 +391,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function withReq(t) { const s = String(t); return `${esc(s.slice(0, -1))}<span class="nw">${esc(s.slice(-1))}<span class="req">＊</span></span>`; }
 function likert(q) {
   return `<div class="likert" role="radiogroup" aria-label="${esc(q.text)}">` +
-    SCALE.map(s => `<label class="lk${s.na ? ' na' : ''}"><input type="radio" name="${q.col}" value="${s.v}"><span class="lk-btn"><b>${s.b}</b><small>${s.l}</small></span></label>`).join('') +
+    SCALE.map(s => `<label class="lk"><input type="radio" name="${q.col}" value="${s.v}"><span class="lk-btn"><b>${s.b}</b><small>${s.l}</small></span></label>`).join('') +
     `</div><p class="q-err">這題還沒有選喔</p>`;
 }
 function qBlock(q) {
@@ -503,7 +497,7 @@ function buildPayload() {
     活動日期: CONFIG.EVENT_DATE,
     SP年資: val('SP年資')
   };
-  LIKERT_COLS.forEach(c => { const v = val(c); p[c] = v === NA ? NA : Number(v); });
+  LIKERT_COLS.forEach(c => { p[c] = Number(val(c)); });
   p.最有收穫單元 = val('最有收穫單元');
   p.印象最深片段 = val('印象最深片段');
   p.希望調整 = val('希望調整');
